@@ -1,0 +1,350 @@
+
+Prerequisites
+-------------
+Create a hazel-cgi/plugins directory and copy in the members.so file.
+
+Create a hazel-cat/members directory.
+
+Create templates:
+       hazel-cat/templates/member_dossier.txt
+       hazel-cat/templates/member_birth.txt
+       hazel-cat/templates/member_chpass.txt
+       hazel-cat/templates/member_chname.txt
+
+(All but the member_dossier.txt have internal defaults.  Your member_dossier.txt should simply define what NAME:%HZML_VALUE fields you wish to be stored in the member's dossier file.)
+
+hazel.config
+------------
+The following hazel.config fields are used by the members plugin:
+
+## Subject of the action=BIRTH email.
+#MEMBER_BIRTH_SUBJECT:Welcome to %HZM_STORE_NAME!
+
+## Subject of the action=CHPASS email.
+#MEMBER_CHPASS_SUBJECT:New %HZM_STORE_NAME Password
+
+## Subject of the action=CHNAME email.
+#MEMBER_CHNAME_SUBJECT:New %HZM_STORE_NAME Username
+
+## Subject of the action=SUICIDE email.
+## If omitted or false, no email is sent upon user account deletion.
+#MEMBER_SUICIDE_SUBJECT:%HZM_STORE_NAME Account Deleted
+
+## Valid characters in a username.  By default, these are all
+## alphanumerics, plus "@._-".  Best to leave it alone.
+#MEMBER_USERNAME_CHARS:
+
+## Minimum length for a new/changed password.
+#MEMBER_PASSWORD_MINLEN:5
+
+## If MEMBER_REMEMBER_FORGOTTEN is true, allow Hazel to send existing
+## passwords to the registeredemail address of those who've forgotten them.
+#MEMBER_REMEMBER_FORGOTTEN:0
+
+## If MEMBER_CHPASS_ALLOW_AUTHED is true, Hazel does not require an
+## /authenticated/ member to enter username and password when changing
+## their password.
+#MEMBER_CHPASS_ALLOW_AUTHED:0
+
+## If MEMBER_USERNAME_IS_EMAIL is true, then MEMBER_EMAIL is kept in
+## sync with MEMBER_USERNAME, and MEMBER_USERNAME is required to be
+## formed as a valid internet email address.
+#MEMBER_USERNAME_IS_EMAIL:0
+
+plugin_pre_action()
+--------------------
+Set %HZH_MEMBER_VALIDATED to the username if the login succeeds.  (Note this is an %HZH token, not an %HZE, and thus is set anew for each hit to Hazel.)
+
+plugin_post_action()
+--------------------
+If the MEMBER_DOSSIER_FORCE_SAVE field is sent to Hazel, save the dossier at the end of the current action, then clear that variable.
+
+
+ACTION=BIRTH
+-------------
+The BIRTH action attempts to create a user.  It requires (*) four input fields:
+
+MEMBER_EMAIL
+MEMBER_USERNAME
+MEMBER_NEWPASS
+MEMBER_NEWPASS2
+
+(* If MEMBER_EMAIL is not passed, but MEMBER_USERNAME looks like an email address, Hazel will assume MEMBER_USERNAME is the MEMBER_EMAIL.)
+
+The following template is used to form the email to the new member:
+
+ templates/member_birth.txt
+
+The following custom.rules file messages are utilized by this action.  You may specify a simple message in custom.rules (interpolated as %HZH_MESSAGE in the default template shown), or create your own custom template in templates/custom/messagename.html (messagename being the message name, lowercased.)
+
+# fatal: croak; default: custom/member_birth_failed.html
+MEMBER_BIRTH_NOUSER:We require a nickname or alias for use as your username.
+
+# fatal: croak; default: custom/member_birth_failed.html
+MEMBER_BIRTH_BADUSER:The username you entered is invalid: %why
+
+# fatal: croak; default: custom/member_birth_failed.html
+MEMBER_BIRTH_DUPUSER:Sorry, but a user with that name already exists.
+
+# fatal: croak; default: custom/member_birth_failed.html
+MEMBER_BIRTH_NOPASS:You didn't enter a password for your member account.
+
+# fatal: croak; default: custom/member_birth_failed.html
+MEMBER_BIRTH_BADPASS:The password you entered is invalid: %why
+
+# fatal: croak; default: custom/member_birth_failed.html
+MEMBER_BIRTH_NOPASS2:You didn't confirm your chosen password.
+
+# fatal: croak; default: custom/member_birth_failed.html
+MEMBER_BIRTH_BADPASS2:Your new password and confirmation entry do not match.
+
+# speak; default: message
+MEMBER_BIRTH:Thank you for taking the time to become a member.  A confirmation email is on its way.
+
+
+
+ACTION=LOGIN
+--------------
+The LOGIN action attempts to login an existing user.  Login requires two fields:
+
+MEMBER_USERNAME
+MEMBER_PASSWORD
+
+If the login is successful, their data is read from their saved dossier (eg.):
+ hazel-cat/users/n/netsville.com/q/quinn/dossier.txt
+
+The format for each user's "dossier" is determined by the following template:
+
+ templates/member_dossier.txt
+
+The data is then accessible as %HZE tokens, like any other user data during a Hazel session.
+
+The following custom.rules file messages are utilized by this action.  You may specify a simple message in custom.rules (interpolated as %HZH_MESSAGE in the default template shown), or create your own custom template in templates/custom/messagename.html (messagename being the message name, lowercased.)
+
+# speak; default: message
+MEMBER_LOGIN:Welcome back!
+
+# speak; default: custom/member_login.html
+MEMBER_LOGIN_OPENPASS:That account has no password set!  You should send yourself a password immediately to prevent others from using your account.
+
+# fatal; croak; default: custom/member_login_failed.html
+MEMBER_LOGIN_NOUSER:To login, enter your username and password.
+
+# fatal; croak; default: custom/member_login_failed.html
+MEMBER_LOGIN_BADUSER:Sorry, but no such username is registered.  Double-check the address and try again.
+
+# fatal; croak; default: custom/member_login_failed.html
+MEMBER_LOGIN_BADAUTH:Sorry, but that password is incorrect ($reason); please try again.
+
+Set %HZH_MEMBER_VALIDATED to the username if the login succeeds, and for each action thereafter.  (Note this is an %HZH token, not an %HZE, and thus is set anew for each hit to Hazel.)
+
+ACTION=LOGOUT
+--------------
+By default, the LOGOUT action resets the membership authentication for the current member.
+
+Here are some optional form field values which can be sent to further "forget" the user:
+
+ ARG_LOGOUT_FORGETME
+ If true, mimics Hazel's FORGETME action, completely forgetting the user.
+
+ ARG_LOGOUT_EMPTY_CART
+ If true, empties the user's shopping cart.
+
+ ARG_LOGOUT_CLEAR_INFO
+ If true, clears the user's billing, shipping, and other info.
+
+The following custom.rules file messages are utilized by this action.  You may specify a simple message in custom.rules (interpolated as %HZH_MESSAGE in the default template shown), or create your own custom template in templates/custom/messagename.html (messagename being the message name, lowercased.)
+
+# fatal; croak; default: custom/member_logout_failed.html
+MEMBER_LOGOUT_BADUSER:You don't exist.
+
+# fatal; croak; default: custom/member_logout_failed.html
+MEMBER_LOGOUT_BADAUTH:You aren't logged in.
+
+# speak; default: message
+MEMBER_LOGOUT: You have been logged out.
+
+
+ACTION=CHPASS
+---------------
+The CHPASS action allows a user to change their password.
+
+To reset a password, only the username is required:
+
+MEMBER_USERNAME
+
+To change a password, authentication of the existing password is required along with all of the following fields:
+
+MEMBER_USERNAME
+MEMBER_PASSWORD
+MEMBER_NEWPASS
+MEMBER_NEWPASS2
+
+That is, the username, the old password, the new password, and a confirmation of the new password.
+
+(If MEMBER_CHPASS_ALLOW_AUTHED is set true in hazel.config, Hazel does not require an /authenticated/ member to enter username and password when changing their password.  In this case, only the MEMBER_NEWPASS* fields are required.)
+
+The following template is used to form a notification email to the member:
+
+ templates/member_chpass.txt
+
+%HZH_MEMBER_NEEDS_NEWPASS will be set true if a new password has been generated for the member, and thus will have to be included in the email.  If the token is false, you can assume the member has specified their own new password and doesn't require that it be sent with the email.
+
+The following custom.rules file messages are utilized by this action.  You may specify a simple message in custom.rules (interpolated as %HZH_MESSAGE in the default template shown), or create your own custom template in templates/custom/messagename.html (messagename being the message name, lowercased.)
+
+# speak; default: message
+MEMBER_CHPASS:Your new password will be emailed to your registered address.
+
+# fatal; croak; default: custom/member_chpass_failed.html
+MEMBER_CHPASS_NOUSER:You must enter your registered username.
+
+# fatal; croak; default: custom/member_chpass_failed.html
+MEMBER_CHPASS_BADUSER:Sorry, but a user with that name does not exist.
+
+# fatal; croak; default: custom/member_chpass_failed.html
+MEMBER_CHPASS_BADAUTH:Sorry, but you must login with your current password if you wish to specify a new one.  If you don't remember your old password, leave the new password fields blank to be mailed a new one.
+
+# fatal; croak; default: custom/member_chpass_failed.html;
+# %why: reason why the password is invalid
+MEMBER_CHPASS_BADPASS:The password you entered is invalid: %why
+
+# default: custom/member_chpass_failed.html
+MEMBER_CHPASS_NOPASS:You didn't enter a new password.
+
+# default: custom/member_chpass_failed.html
+MEMBER_CHPASS_NOPASS2:You didn't confirm your new password.
+
+# default: custom/member_chpass_failed.html
+MEMBER_CHPASS_BADPASS2:Your new password and confirmation entry do not match.
+
+ACTION=REPASS
+---------------
+The REPASS action allows a user to reset their password.  It is a dedicated "forgot my password" command.
+
+To reset a password, only the username is required:
+
+MEMBER_USERNAME
+
+Resetting a password is generally harmless and requires no authentication.  The new password is randomly generated and sent to the user's e-mail address.
+
+The following template is used to form a notification email to the member:
+
+ templates/member_repass.txt
+
+If MEMBER_REMEMBER_FORGOTTEN is set true in hazel.config, the reminder includes the member's current password, rather than a newly generated one.
+
+The following custom.rules file messages are utilized by this action.  You may specify a simple message in custom.rules (interpolated as %HZH_MESSAGE in the default template shown), or create your own custom template in templates/custom/messagename.html (messagename being the message name, lowercased.)
+
+# speak; default: message
+MEMBER_REPASS:Your new password will be emailed to your registered address.
+
+# fatal; croak; default: custom/member_repass_failed.html
+MEMBER_REPASS_NOUSER:You must enter your registered username.
+
+# fatal; croak; default: custom/member_repass_failed.html
+MEMBER_REPASS_BADUSER:Sorry, but a user with that name does not exist.
+
+
+ACTION=CHNAME
+---------------
+The CHNAME action allows a user to change his username.
+
+The user must already be logged in to the members module, so that Hazel already knows his userid.  The following fields are required:
+
+MEMBER_NEWNAME
+MEMBER_NEWNAME2  (confirmation of the new name)
+
+The following template is used to form a notification email to the member:
+
+ templates/member_chname.txt
+
+The following custom.rules file messages are utilized by this action.  You may specify a simple message in custom.rules (interpolated as %HZH_MESSAGE in the default template shown), or create your own custom template in templates/custom/messagename.html (messagename being the message name, lowercased.)
+
+# speak; default: message
+# %s: the new name
+MEMBER_CHNAME:Your username has been changed to %s.
+
+# fatal; croak; default: custom/member_chname_failed.html
+MEMBER_CHNAME_BADAUTH:You must be logged in before changing your username.
+
+# fatal; croak; default: custom/member_chname_failed.html
+MEMBER_CHNAME_NONAME:You did not enter a new username.
+
+# fatal; croak; default: custom/member_chname_failed.html
+MEMBER_CHNAME_NONAME2:You did not confirm your new username.
+
+# fatal; croak; default: custom/member_chname_failed.html;
+# %why: reason why the password is invalid
+MEMBER_CHNAME_BADNAME:The username you entered is invalid: %why
+
+# fatal; croak; default: custom/member_chname_failed.html
+MEMBER_CHNAME_DUPNAME:Sorry, but a user with that name already exists.
+
+# fatal; croak; default: custom/member_chname_failed.html
+MEMBER_CHNAME_BADNAME2:Your new username and its confirmation do not match.
+
+# fatal; croak; default: custom/member_chname_failed.html
+MEMBER_CHNAME_BADUSER: Sorry, but your userid could not be found.  This is probably due to a server misconfiguration; please contact the webmaster at %HZM_STORE_EMAIL.
+
+ACTION=SUICIDE
+---------------
+The SUICIDE action allows a user to delete his account.
+
+(If the action name SUICIDE offends thee, use MEMBERDEL instead.  The custom messages and field names below, however, will still be named with a "suicide" theme.)
+
+The user must already be logged in to the members module, so that Hazel already knows his userid.  The following fields are required:
+
+MEMBER_SUICIDE_CONFIRM (true in order to proceed)
+
+Here are some optional form field values which can be sent to further "forget" the user:
+
+ ARG_SUICIDE_FORGETME
+ If true, mimics Hazel's FORGETME action, completely forgetting the user.
+
+ ARG_SUICIDE_EMPTY_CART
+ If true, empties the user's shopping cart.
+
+ ARG_SUICIDE_CLEAR_INFO
+ If true, clears the user's billing, shipping, and other info.
+
+If MEMBER_SUICIDE_SUBJECT is defined in your hazel.config file, then an email confirmation of the deletion is sent to the user.
+
+The following template is used to form a notification email to the member:
+
+ templates/member_suicide.txt
+
+The following custom.rules file messages are utilized by this action.  You may specify a simple message in custom.rules (interpolated as %HZH_MESSAGE in the default template shown), or create your own custom template in templates/custom/messagename.html (messagename being the message name, lowercased.)
+
+# speak; default: message
+MEMBER_SUICIDE:Your account has been deleted.
+
+# fatal; croak; default: custom/member_suicide_failed.html
+MEMBER_SUICIDE_BADAUTH:You must be logged in to your account to delete it.
+
+# fatal; croak; default: custom/member_suicide_failed.html
+MEMBER_SUICIDE_NOCONFIRM:You must confirm the account deletion.
+
+# fatal; croak; default: custom/member_suicide_failed.html
+# %s: the error
+MEMBER_SUICIDE_FAILED:Account deletion failed: %s
+
+
+Remember a Returning Member
+---------------------------
+
+If you'd like for members to automagically be recognized when they return to your catalog after submitting an order, just add the following to your hazel-cat/rules/header.rules file:
+
+<Hazel-True Token="%HZE_MEMBER_TOKEN">
+<Hazel-Tweak CookieDates="1" />
+Set-Cookie: hazelmember=%HZE_MEMBER_TOKEN; expires=%HZD_F360D
+<Hazel-Tweak CookieDates="0" />
+</Hazel-True>
+
+This will set a "hazelmember" cookie containing an encrypted string Hazel will compare with the one set when they logged in to your catalog.  If it matches, the returning member's dossier will be loaded upon re-entering Hazel.
+
+If you'd like to conditionally set the cookie (eg. allow the user to specify whether or not they wish to be remembered), you can surround the above HZML with a Hazel-Truth check on some input value.  For example, assuming that value was REMEMBERME, you'd wrap the above HZML in:
+
+<Hazel-True Token="%HZE_REMEMBERME">
+...
+</Hazel-True>
+

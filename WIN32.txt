@@ -1,0 +1,105 @@
+
+
+Cross-Compiling on Linux
+------------------------
+
+$ sudo apt-get install mingw32 mingw32-binutils mingw32-runtime
+$ ./configure --host=i586-mingw32msvc --target=i586-mingw32msvc --enable-win32 --disable-crypt
+
+It's just that easy.  Better binary than Windows produces.
+
+That configure line was pared down from a known-good:
+
+CFLAGS=-DWIN32 CC=i586-mingw32msvc-gcc ./configure --disable-plugins --host=i586-mingw32msvc   --target=i586-mingw32msvc --with-gnu-ld --with-gnu-as --enable-threads=no --with-include-dir=/usr/i586-mingw32msvc/include/ --with-headers=/usr/i586-mingw32msvc/include/ --with-libs=/usr/i586-mingw32msvc/lib --enable-bfd-assembler --enable-win32
+
+So try the "longy" if the "shorty" does not work.
+
+Using Cygwin and MINGW to Compile Hazel
+---------------------------------------
+
+Install Cygwin from http://www.cygwin.com/.  I usually choose just about
+everything, and don't recall the specific packages necessary, but obviously
+all the development tools.
+
+Install the following packages from http://www.mingw.org/:
+	MinGW
+
+(OK, so it turns out to just be the one.  So kill me.)
+
+Figure out where your mingw binary path is and stick it at the head of
+your PATH in your .profile/.bashrc.  Eg.:
+
+PATH=/cygdrive/d/MinGW/bin/:$PATH
+
+The rest should be ./configure && make.
+
+You can stop reading now if you use Cygwin and MINGW.
+
+
+Using Cygwin Shell w/cl From Visual C++
+---------------------------------------
+`export CC=cl` before running ./configure
+
+For Makefile and plugins/Makefile:
+	Add "ws2_32.lib" to LDFLAGS.  Just the filename.  cl will find it.
+	Remove -mno-cygwin and -mwindows from LDFLAGS.
+	Add -DWIN32 /nologo to CFLAGS.
+
+Check into /LD option to cl for creating a DLL.  (Will probably need to add a stub to all plugins (possibly an #included macro) for a DLL entry point.)
+
+
+Using Visual C++
+----------------
+Building in Microsoft Visual C++ is simple, with these notes.
+
+File|New|Projects|Win32ConsoleApplication:
+	Create Hazel project.
+
+Build|SetActiveConfiguration:
+	Set to "Release" configuration.
+
+Click on "FileView" in the left pane, then right click on "Hazel files" and
+"Add files to project" for all *.c and *.h source files except for the
+regex* items.  Of those, add only these:
+	Regex Source Files: regex_main.c regex_util.c
+	Regex Header Files: regex.h regex_guts.h
+(regex_engine.c is actually included, and not to be compiled itself.)
+
+Projects|Settings|C|General|WarningLevel:
+	Set to "None" to show only the relevant port-specific errors.
+
+Projects|Settings|C|General|PreprocessorDefinitions:
+	Add MSVC, which we check in os.h for other defs.
+
+Projects|Settings|C|Preprocessor|AdditionalIncludeDirectories:
+	Add c:\Data\Projects\Hazel\Source\ (wherever your source files are)
+	to the include path.
+
+Projects|Settings|Link|Object/LibraryModules:
+	Add ws2_32.lib for Winsock functions.
+
+
+Static Plugins
+--------------
+These instructions are for building a plugin's functionality directly
+into Hazel, until we figure out how to make them DLL.
+
+Build|Configurations|Add:
+	Add a "Static <Pluginname>" for the static plugin.
+
+Build|SetActiveConfiguration:
+	Set to the new static plugin configuration.
+
+Projects|Settings|C|PreprocessorDefinitions:
+	Add required STATIC_PLUGIN_* defs the specific plugin.
+
+
+Debugging
+---------
+
+Projects|Settings|C|General|DebugInfo:
+	Select "Program Database" for in-MSVC++ debugging.
+
+Projects|Settings|Link|GenerateDebugInfo:
+	Check it.
+

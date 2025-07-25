@@ -1,0 +1,79 @@
+On Debian Linux (5/10/2010), I had to do this to get a proper build:
+
+1. make clean
+2. cd plugins && make clean
+3. aclocal -I m4 && autoheader && automake --add-missing  && autoconf
+4. cd plugins && \
+   aclocal -I m4 && autoheader && automake --add-missing  && autoconf
+
+Now you can 'configure && make'
+
+Got "./libtool: line 642: X--tag=CC: command not found" error and had to run:
+
+   libtoolize --force
+
+On Mac OS X instead run the following (must have Developer Tools installed)
+
+   glibtoolize --force
+
+When I ran this for the first time, it suggested this:
+
+libtoolize: Consider adding `AC_CONFIG_MACRO_DIR([m4])' to configure.ac and
+libtoolize: rerunning libtoolize, to keep the correct libtool macros in-tree.
+libtoolize: Consider adding `-I m4' to ACLOCAL_AMFLAGS in Makefile.am.
+
+So, I took its advice.  After more reading, I discovered if you need to run the 
+reconfigure sequence, you should run "aclocal -I m4" instead of just "aclocal":
+
+aclocal -I m4 && autoheader && automake && autoconf
+
+To build the configure file run the following command sequence in the hazel directory:
+
+aclocal && autoheader && automake && autoconf
+
+You may have to run the above command in the plugins/ directory as well to get Hazel
+to complile. On Mac OS X I got the following error when running the above command 
+in the plugins/ directory:
+Makefile.am: required file `../compile' not found
+
+** NOTE:  If you get the error above, use "automake -a" (meb 20070908)
+If you get the following error while running aclocal in the plugins/ directory
+
+However, running the above command did produce the plugins/Makefile.in file that was 
+needed to get configure to work.
+
+** NOTE:  You should no longer need to run automake -a on Mac OS X (jfs 20081203)
+
+If you get the following error while configuring:
+configure.ac:50: warning: macro `AM_PATH_GPGME' not found in library
+configure.ac:51: warning: macro `AM_PATH_GPG_ERROR' not found in library
+
+run "aclocal -I m4"
+
+
+Once the configure file is built run the following commands:
+./configure
+make
+
+20070828: On Mac OS X, when running make I get the following error: 
+
+/bin/sh ./libtool --mode=link gcc  -g -O2    -I/usr/include     -o hazel.cgi -export-dynamic  hazel.o hinit.o os.o cgi.o client.o store.o hzml.o products.o rules.o search.o softgoods.o state.o digest.o http.o   -lcrypt ./libhazel.la ./librxspencer.la  
+gcc -g -O2 -I/usr/include -o hazel.cgi hazel.o hinit.o os.o cgi.o client.o store.o hzml.o products.o rules.o search.o softgoods.o state.o digest.o http.o  -lcrypt ./.libs/libhazel.a ./.libs/librxspencer.a
+/usr/bin/ld: can't locate file for: -lcrypt
+
+(fixed 20070919 meb) On Mac OS X the library is called libcrypto not libcrypt, this should be fixed in the autoconf
+script. For now, in the Makefile add an o to the end of the line:
+
+LD_CRYPT = -lcrypt
+
+so that it looks like this:
+
+LD_CRYPT = -lcrypto
+
+20070828: On Mac OS X, you must run ./configure --disable-plugins to get Hazel
+to configure correctly, this should be fixed. scipione@netsville.com
+
+20040126: On IRIX, autoconf seems to insert a INCLUDES=-I/usr/include which causes 
+vararg/stdarg stuff to break in variables.c.  Just remove it from the top-level 
+Makefile and everything goes fine.  quinn@netsville.com
+

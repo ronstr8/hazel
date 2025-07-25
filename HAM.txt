@@ -1,0 +1,62 @@
+
+Permissions
+===========
+Located in $USERHOME/perms.txt
+GOD=x           # if true, total `root' access
+THEME.GOD=x     # if true, total `root' access for that theme
+THEME.ACTION=x  # if exists, final word for action within that theme
+ACTION=x        # if true, action allowed in all themes
+
+Startup
+-------
+If no hazel.config, prompt for initial setup.  Ask for serno, key, starting `admin' main user password.  Serno and key provide a simple check to make sure the person entering is actually the admin.
+
+After successful HAM activation...
+
+(Possibly offer to download/install the latest Hazel distro/binary?)
+
+Present a form for entry of all basic hazel.config settings.
+
+
+Create a Theme (serve theme_add.html, action ThemeAdd)
+--------------
+Create Default "Clean" Theme (if first theme, backup old)
+Name of New Theme
+
+
+Delete a Theme (serve theme_del.html, action ThemeDel)
+--------------
+Name of Old Theme
+
+
+Configure Hazel (serve config_edit.html, action ConfigSet/ConfigAdd/ConfigDel)
+---------------
+Read in config.tmpl for data on each field.
+Read in current hazel.config, parse out values, replace with textfield, select, radio, etc. as determined by config.tmpl.
+Add a New Field
+Remove a Field
+"Normalize" Config File (remove all comments, etc.)
+
+
+Import Products to Hazel (serve prod_import.html, action ProdImport)
+------------------------
+(Possibly Choose Theme, Save Choice for future Default)
+Tab Delimited, Upload File
+
+
+Export Products from Hazel (serve prod_export.html, action ProdExport)
+--------------------------
+(Possibly Choose Theme, Save Choice for future Default)
+Tab Delimited, Output/"Attach" File (see softgoods for tips)
+
+
+Edit Products (serve prod_edit.html, action ProdEdit/ProdAdd/ProdDel)
+-------------
+(Possibly Choose Theme, Save Choice for future Default)
+Single prod_edit.html is always shown.  RETURN commits changes via ProdEdit, making for easy add, add, add repetition.
+Textarea "FreeFields" parsed and added verbatim -- fields added here will be added to the standard ones available in the prod_edit.html form.
+
+View Orders (serve order_view.html, action OrderList/OrderDetail/OrderShipped/OrderDel)
+-----------
+Orders loop, %HZO_ for order variables.
+Searchable for date ranges, etc.  Hrm.

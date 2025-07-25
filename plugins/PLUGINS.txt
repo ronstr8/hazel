@@ -1,0 +1,309 @@
+
+Hazel Plugin Architecture API Distribution
+==========================================
+
+Thanks for downloading Hazel's Plugin API!  This documentation is
+brief and to the point, assuming a knowledge of basic Unix C/GNU
+building procedures.  I've attempted to structure the distro in a
+standard automake/autoconf way, but my brute force style might have
+left some holes.  If you have any suggestions for improvements, do
+please contact me.
+
+Hazel's API uses GNU libtool as a portability layer between the
+dynamic loading facilities for various operating systems.  As a plugin
+author, you needn't be concerned with the method Hazel uses to call
+these plugins, and only with the source code of the plugins
+themselves.
+
+The most significant aspect of Hazel which must be "revealed" here is
+the "Var" structure.  Within Hazel's utility library, this structure
+is defined as a doubly-linked list of named values.  It facilitates an
+easy way of storing information which can be accessed by name as a
+variety of types (TYPE_FLOAT, TYPE_STR, TYPE_INT, TYPE_BOOL,
+TYPE_NULL, etc., with Hazel performing the conversions for you.
+
+Two sections follow.  The first describes the general interface
+between Hazel and plugins. The second details all Hazel plugin "hooks"
+-- you'll define these methods in your plugins.  By placing your
+plugin *.so module in Hazel's CGI_DIR/plugins folder, Hazel will call
+that function at the appropriate time and give your "hook" to do
+whatever your plugin is designed to do.
+
+Interface
+---------
+
+Every plugin is passed a Var containing any special information it may
+require.  Other information is gathered through standard Hazel library
+mechanisms (which aren't explicitly documented at this time.)
+
+The values returned by a plugin should be one of the following
+macro symbols, dependent on the status of your plugin's execution.
+
+defines.h:#define PLUGIN_PASS        -1001
+defines.h:#define PLUGIN_HANDLED     -1002
+defines.h:#define PLUGIN_FAILED       1001
+defines.h:#define PLUGIN_UNSUPPORTED  1002
+defines.h:#define PLUGIN_NOPLUGINS    1003
+defines.h:#define PLUGIN_DISABLED     1004
+defines.h:#define PLUGIN_INIT_FAILED  1005
+
+#define PLUGIN_PASS        -1001
+The plugin performed as it saw fit.  Continue polling other plugins.
+
+#define PLUGIN_HANDLED     -1002
+This plugin did everything required by this hook.  Do not poll the hook
+in other plugins.
+
+#define PLUGIN_FAILED       1001
+The plugin failed to successfully complete its function.
+
+#define PLUGIN_UNSUPPORTED  1002
+The plugin does not support the given hook.
+
+Most plugins will `return PLUGIN_PASS;' to allow other plugins to
+perform.   The following macros are for special cases within a
+plugins init function and are described below.
+
+#define PLUGIN_NOPLUGINS    1003
+#define PLUGIN_DISABLED     1004
+#define PLUGIN_INIT_FAILED  1005
+	
+Plugin Hooks
+------------
+
+Plugin hooks are described below by the C declarations, followed by
+notes on what information is passed to them in their `parms' Var
+structure, and a short description of the particular hook.
+
+Don't assume a passed `parms' Var is defined.  If it's NULL, then
+there was no information passed.
+
+::int plugin_init(Var *parms)
+
+      Perform any initialization on the plugin.  If PLUGIN_INIT_FAILED
+      is returned, don't include the plugin in any polls.  Called only
+      once per session, when when all plugins are opened.
+
+      Examples: inventory.c
+
+::int plugin_shutdown(void)
+
+      Perform any cleanup/shutdown the plugin.  Called only once when
+      all plugins are closed.
+
+::int plugin_pre_validate(void)
+
+      Called just before field.rules is read and validated.
+
+::int plugin_welcome(void)
+
+      Called when Hazel does not recognize an incoming client--
+      practically, when she first encounters a shopper.
+
+      Should assign a meaningful client-id when all other methods of
+      assigning one have failed, and load any existing userdata.
+      Could serve up a login page, set/read a login cookie, etc.
+
+::int plugin_login(void)
+
+      This is called by the LOGIN action and should handle any custom
+      login procedure you've designed.
+
+      For example, you could pass your own username and password fields,
+      access them with get_var_as_string(DICT_SHOPPER, "fieldname"),
+      check validity and either print an error or load in saved userdata.
+
+::int plugin_birth(void)
+
+      This is called by the BIRTH action and should do whatever is
+      necessary to create a new user in a members-based system.
+
+::int plugin_chpass(void)
+
+      This is called by the CHPASS action and should do whatever is
+      necessary to change a user's password in a members-based system.
+
+::int plugin_read_products(Var *parms)
+
+      Modifies DICT_PRODUCTS.  If PLUGIN_HANDLED, don't read products
+      from any other sources, including other plugins.
+
+      Examples: mysql.c
+
+::int plugin_tweak_products(Var *parms)
+
+      Tweak already-loaded product info.  Useful if you don't need to
+      read all product info from some special source, but would like
+      to modify info obtained from that source.
+
+      Examples: inventory.c
+
+::int plugin_read_options(Var *parms)
+
+      Loads in all product options.
+
+      Examples: mysql.c
+
+::int plugin_filter_cart(Var *parms)
+
+      Filter the cart of any items you'd rather not be purchased,
+      or add items (eg. free items) to the cart.
+
+      Modifies DICT_SELECTED, may cgidie.  Called when the current
+      action is a checkout action (view, checkout, confirm, finish*),
+      or one of MY_FILTER_CART_ACTIONS.  Should call
+      fill_products(DICT_SELECTED) if product info is required.
+
+      Yes, this is very poorly documented.
+
+::int plugin_pre_action(void)
+
+      Called before Hazel performs any action sent to her.
+
+      If PLUGIN_HANDLED, don't route the action.  Useful if you'd like
+      to define your own actions.
+
+      Make sure you return PLUGIN_PASS if you didn't catch the action;
+      otherwise Hazel will give a Server Error from lack of output.
+
+      Examples: testplugin.c, mysql.c
+
+::int plugin_post_action(void)
+
+      Called after Hazel performs any action.
+
+::int plugin_order_finished(void)
+
+      Called when an order finishes, before logging the order or
+      e-mailing any invoices.  Should usually return PLUGIN_PASS to
+      allow Hazel to poll other plugins as well as call any MY_FINISH
+      script, send e-mail, etc.
+
+      If PLUGIN_HANDLED is returned, you are assumed to have handled
+      every bit of the order-finishing process yourself!  Hazel won't
+      do any of her usual chores.  Be careful!
+
+      Examples: msyql_inventory.c
+
+::int plugin_send_mail(Var *parms)
+      Var   *HEADERS
+      Text  *BODY
+
+      If PLUGIN_HANDLED, mail was sent.  Don't pass to other mailing
+      plugins, lest it be mailed again.
+
+::int plugin_encrypt_mail(Var *parms)
+      Var   *HEADERS
+      Text  *BODY
+
+      If PLUGIN_HANDLED, all encryption was handled by this plugin; no
+      other plugins should attempt to encrypt.  This function should
+      modify the BODY Var element directly.  Use erase_text(body) and
+      re-write the encrypted version.
+
+      Examples: smime.c
+
+::int plugin_search(Var *parms)
+      Perform a search through Hazel's product catalog.  No documentation
+      currently available for this hook.
+
+      If PLUGIN_HANDLED, don't search from any other sources,
+      including other plugins.
+
+      Examples: mysql.c
+
+::int plugin_tally_discount(Var *parms)
+      double  PERCENT
+      double  FLAT
+
+::int plugin_tally_shipping(Var *parms)
+      double  SHIPPING
+
+::int plugin_tally_tax(Var *parms)
+      double TAX
+
+::int plugin_tally_surcharge(Var *parms)
+      double SURCHARGE
+
+::int plugin_tally_credit(Var *parms)
+      double CREDIT
+
+::char *plugin_render_HZML(TagDef *tag)
+
+	Return a string representing the given rendered plugin, or NULL
+	if you'll have nothing to do with it.  Examples forthcoming.
+
+::const char *plugin_version(void)
+
+	Version information for the plugin.
+
+	Recommended implementation:
+
+        { return "X.YYY" " " __DATE__ " " __TIME__ " " __FILE__; }
+
+::int plugin_define_tag(Var *parms)
+
+	Use this hook to define any custom tags.  If you define a tag that Hazel has
+	previously defined, you will OVERRIDE that previous definition in your plugin.
+	All the tags must register the same function called do_HZML_Plugin_Handled():
+
+	register_HZML_function("HAZEL_MYCOOLTAG",       do_HZML_Plugin_Handled);
+
+	-or-
+
+	register_HZML_function("/HAZEL_CUSTOMLOOP",       do_HZML_Plugin_Handled);
+
+	Then just return PLUGIN_PASS so others have a chance:
+
+	return PLUGIN_PASS;
+
+	Examples:  tag_hazelversion.c
+
+
+::int plugin_do_hzml_tag(Var *parms)
+
+	If you've previously defined any custom tags with plugin_define_tag(), your
+	plugin will be called as a potential handler for that tag.  This is where you
+	do your magic.  Return PLUGIN_HANDLED if you've handled the tag.
+
+	You will get a Var *parms with NAME (TYPE_STR), DEF_DONE (TYPE_VAR), and 
+	BODY (TYPE_TEXT) of the tag.  Put the results into the BODY Var.
+
+	Examples:  tag_hazelversion.c
+
+::int plugin_encrypt_order(Var *parms)
+
+	Use this hook if you want to encrypt an order.  This only supports the orders.txt
+	and orders FILE formats.  The TAB and IPT formats are not supported.  You will be
+	passed the post-HZML-rendered Text* to the order data inside a Var called ORDERS.  
+	Rewrite this rendered Text* with the encrypted version.
+
+	Examples: gpgencrypt.c
+
+Adding a Plugin
+---------------
+
+Creating a new plugin compatible with the automake system is fairly
+simple, assuming you have automake and autoconf installed on your
+system.  If you don't, go get it from gnu.org, or build one using your
+preferred build system.
+
+Create your source files, then add an entry to Makefile.am.  Look at
+testplugin for an example block.  It generally involves merely adding
+yourpluginname_la_SOURCES and yourpluginname_la_LDFLAGS lines, then
+adding yourpluginname.la to the lib_LTLIBRARIES line.
+
+If you want to conditionally build a plugin, see the configure.in
+script and add tests for command-line enablement.  See the MySQL
+section for examples on enabling it, in addition to passing arguments
+for the location of include and library paths (used in Makefile.am.)
+
+Contact
+-------
+
+If you've any questions, suggestions, patches for the plugin API, contact
+me at Netsville.
+
+-Micah
+-- 
+brandon@netsville.com

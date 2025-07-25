@@ -1,0 +1,89 @@
+
+o Initialize global structures, internal dictionaries and variables.
+
+o On Unix systems, set "traps" to catch fatal signals (crashes) and report them to Netsville.
+
+o On Unix systems, set an alarm to kill the process if it lasts more than HAZEL_TIMEOUT seconds.
+
+o Seed the random number generator.
+
+o Set %HZH_HAZEL_ARGC and %HZH_HAZEL_ARGV0 to command line argument count and the first element of the argument list.
+
+o Set %HZH_HAZEL_VERSION, %HZH_HAZEL_VERSION_NAME (if any), and %HZH_RANDOM (to a random number.)
+
+o Set %HZH_HTTPS true if the request is determined to have been made through a secure server.
+
+o If %HZH_ARGC is greater than 1 (meaning something was passed over the command line), read "-key value" pairs into the %HZE namespace.
+
+o If "-cmdline 1" wasn't passed on the command line, we fill the %HZE namespace with any data sent via normal CGI procedures (REQUEST_METHOD, QUERY_STRING, and stdin for POST requests.)
+
+o Try to prematurely handle DEBUG and SHOWREG actions in case we don't yet have a hazel.config file.
+
+o Try to find the config file.  Die if it doesn't exist.
+
+o Validate config file for required fields, perform any necessary scrubbing of data (eg. stripping terminating slashes from URL.)
+
+o If FAST_FGETS was set true in hazel.config, set a global variable so that subsequent file access routines use it when loading text files.
+
+o Similiarly, set FLOCK_SLEEP_SECONDS and FLOCK_MAX_TRIES.
+
+o If plugins are enabled, initialize them.  All plugins in CGI_DIR/plugins have their plugin_init() function called.
+
+o Perform the SHOWREG action if passed.
+
+o Print the CLOSED message if CLOSED is true in hazel.config.
+
+o Validate registration keys, nag first-time shoppers if a trial copy.
+
+o State tracking: Try to identify the person making the request.  If recognized, read the user file.
+
+o State tracking: If not recognized, assign a new client-id, then poll plugins for plugin_welcome or call the MY_WELCOME script.
+
+o If %HZH_HTTPS is false, set %HZE_SERVE_SECURE false.
+
+o Set %HZH_DATE, uppercase any passed %HZE_ACTION.
+
+o Initialize the %HZU_ACTION* URL.
+
+o Copy environmental variables REMOTE_USER, REMOTE_HOST, REMOTE_ADDR, HTTP_USER_AGENT, and HTTP_REFERER to the %HZH namespace.  Unless MINIMAL_USER_FILES is true in hazel.config, copy then into the %HZE namespace, as well.
+
+o Set %HZE_ORIGIN to a one-line description of the above variables, and set %HZE legacy fields of BROWSER_ID, SHOPPER_ID, and REFERER.
+
+o Reset %HZU URL to reflect any themes in effect for this request.
+
+o Flip %HZU URL to their secure counterparts if we're in a secure (HTTPS) request.
+
+o If this is determined to be the shopper's first hit to the catalog and templates/welcome.html exists, display it.
+
+o Poll for plugin_pre_validate.
+
+o Validate input fields against field.rules.
+
+o Rewrite multiple values for a single %HZE key, separating them with any delimiters specified for that field in the [MIVS] section of field.rules.
+
+o Parse BATCH_PRODUCT_* and BATCH_QUANTITY_* input fields.  (This routine checks only for CGI input-- it does not recognize fields input via the cmdline.)
+
+o weed_selected() removes any 0-quantity SKUID from the selected dictionary.
+
+o If %HZE_ACTION begins with FINISH, is one of VIEW, CHECKOUT, or CONFIRM, or is included in the optional MY_FILTER_CART_ACTIONS hazel.config field value, poll plugins for plugin_filter_cart or call the MY_FILTER_CART script.
+
+o Re-call weed_selected().
+
+o ROUTE ACTIONS: If we printed the welcome.html template, don't parse actions.
+
+o ROUTE ACTIONS: If any MIN/MAX quantities were violated, print that error.
+
+o ROUTE ACTIONS: Poll for plugin_pre_action.  If none returned PLUGIN_HANDLED, continue with standard action parsing and routing.
+
+o Poll plugins for plugin_post_action.
+
+o If %HZE_LAST_ACTION is same as this action, clear it.  Else, if set %HZE_LAST_ACTION if the action is one of VIEW, CHECKOUT, or CONFIRM.
+
+o Set %HZE_LAST_STATIC_REFERER the current referer was not Hazel.
+
+o Write the user file.
+
+o do_daily_tasks() is called on the first hit after midnight.  Builtin tasks will kill old user files.  The MY_DAILY script is called.
+
+
+o Hazel exits after writing to HAZEL_COMMON_LOG (hazel.log by default) (if it exists) a line defined by the LOG_FORMAT hazel.config value
