@@ -4,7 +4,7 @@ AC_INIT([hazel],[5.0.1],[straightre@gmail.com])
 RELEASE="Just for Show"
 AC_SUBST([RELEASE])
 
-AC_CONFIG_SRCDIR([hazel.c])
+AC_CONFIG_SRCDIR([src/hazel.c])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_MACRO_DIRS([m4])
 
@@ -97,5 +97,5 @@ AC_SUBST([LDFLAGS_PLUGINS])
 AM_CONDITIONAL([HAVE_PLUGINS], [test "x$enable_plugins" = xyes])
 
 AC_CONFIG_SUBDIRS([plugins])
-AC_CONFIG_FILES([Makefile version.h])
+AC_CONFIG_FILES([Makefile src/Makefile src/version.h])
 AC_OUTPUT

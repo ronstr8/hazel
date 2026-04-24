@@ -626,7 +626,7 @@ PACKAGE_STRING='hazel 5.0.1'
 PACKAGE_BUGREPORT='straightre@gmail.com'
 PACKAGE_URL=''
 
-ac_unique_file="hazel.c"
+ac_unique_file="src/hazel.c"
 # Factoring default headers for most tests.
 ac_includes_default="\
 #include <stddef.h>
@@ -13001,7 +13001,7 @@ fi
 
 subdirs="$subdirs plugins"
 
-ac_config_files="$ac_config_files Makefile version.h"
+ac_config_files="$ac_config_files Makefile src/Makefile src/version.h"
 
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
@@ -14024,7 +14024,8 @@ do
     "depfiles") CONFIG_COMMANDS="$CONFIG_COMMANDS depfiles" ;;
     "libtool") CONFIG_COMMANDS="$CONFIG_COMMANDS libtool" ;;
     "Makefile") CONFIG_FILES="$CONFIG_FILES Makefile" ;;
-    "version.h") CONFIG_FILES="$CONFIG_FILES version.h" ;;
+    "src/Makefile") CONFIG_FILES="$CONFIG_FILES src/Makefile" ;;
+    "src/version.h") CONFIG_FILES="$CONFIG_FILES src/version.h" ;;
 
   *) as_fn_error $? "invalid argument: \`$ac_config_target'" "$LINENO" 5;;
   esac

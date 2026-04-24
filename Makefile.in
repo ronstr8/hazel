@@ -13,8 +13,6 @@
 # PARTICULAR PURPOSE.
 
 @SET_MAKE@
-
-
 VPATH = @srcdir@
 am__is_gnu_make = { \
   if test -z '$(MAKELEVEL)'; then \
@@ -89,7 +87,6 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-noinst_PROGRAMS = hazel.cgi$(EXEEXT) ham.cgi$(EXEEXT)
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/libtool.m4 \
@@ -104,50 +101,8 @@ am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno config.status.lineno
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_HEADER = config.h
-CONFIG_CLEAN_FILES = version.h
+CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
-PROGRAMS = $(noinst_PROGRAMS)
-LTLIBRARIES = $(noinst_LTLIBRARIES)
-libhazel_la_LIBADD =
-am_libhazel_la_OBJECTS = text.lo variables.lo
-libhazel_la_OBJECTS = $(am_libhazel_la_OBJECTS)
-AM_V_lt = $(am__v_lt_@AM_V@)
-am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
-am__v_lt_0 = --silent
-am__v_lt_1 = 
-librxspencer_la_LIBADD =
-am_librxspencer_la_OBJECTS = regex_main.lo regex_util.lo
-librxspencer_la_OBJECTS = $(am_librxspencer_la_OBJECTS)
-am_ham_cgi_OBJECTS = ham.$(OBJEXT) ham_auth.$(OBJEXT) \
-	ham_countries.$(OBJEXT) ham_credit_types.$(OBJEXT) \
-	ham_hzml.$(OBJEXT) ham_install.$(OBJEXT) ham_options.$(OBJEXT) \
-	ham_orders.$(OBJEXT) ham_payment_methods.$(OBJEXT) \
-	ham_products.$(OBJEXT) ham_sys.$(OBJEXT) \
-	ham_templates.$(OBJEXT) ham_rules.$(OBJEXT) \
-	ham_shipping_methods.$(OBJEXT) ham_states.$(OBJEXT) \
-	ham_web.$(OBJEXT) hinit.$(OBJEXT) os.$(OBJEXT) cgi.$(OBJEXT) \
-	client.$(OBJEXT) store.$(OBJEXT) hzml.$(OBJEXT) \
-	products.$(OBJEXT) rules.$(OBJEXT) search.$(OBJEXT) \
-	softgoods.$(OBJEXT) state.$(OBJEXT) digest.$(OBJEXT) \
-	http.$(OBJEXT) csvparser.$(OBJEXT)
-ham_cgi_OBJECTS = $(am_ham_cgi_OBJECTS)
-am__DEPENDENCIES_1 =
-ham_cgi_DEPENDENCIES = $(am__DEPENDENCIES_1) \
-	$(top_builddir)/libhazel.la $(top_builddir)/librxspencer.la
-ham_cgi_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
-	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
-	$(ham_cgi_LDFLAGS) $(LDFLAGS) -o $@
-am_hazel_cgi_OBJECTS = hazel.$(OBJEXT) hinit.$(OBJEXT) os.$(OBJEXT) \
-	cgi.$(OBJEXT) client.$(OBJEXT) store.$(OBJEXT) hzml.$(OBJEXT) \
-	products.$(OBJEXT) rules.$(OBJEXT) search.$(OBJEXT) \
-	softgoods.$(OBJEXT) state.$(OBJEXT) digest.$(OBJEXT) \
-	http.$(OBJEXT)
-hazel_cgi_OBJECTS = $(am_hazel_cgi_OBJECTS)
-hazel_cgi_DEPENDENCIES = $(am__DEPENDENCIES_1) \
-	$(top_builddir)/libhazel.la $(top_builddir)/librxspencer.la
-hazel_cgi_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
-	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
-	$(hazel_cgi_LDFLAGS) $(LDFLAGS) -o $@
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -160,49 +115,8 @@ AM_V_at = $(am__v_at_@AM_V@)
 am__v_at_ = $(am__v_at_@AM_DEFAULT_V@)
 am__v_at_0 = @
 am__v_at_1 = 
-DEFAULT_INCLUDES = -I.@am__isrc@
-depcomp = $(SHELL) $(top_srcdir)/depcomp
-am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = ./$(DEPDIR)/cgi.Po ./$(DEPDIR)/client.Po \
-	./$(DEPDIR)/csvparser.Po ./$(DEPDIR)/digest.Po \
-	./$(DEPDIR)/ham.Po ./$(DEPDIR)/ham_auth.Po \
-	./$(DEPDIR)/ham_countries.Po ./$(DEPDIR)/ham_credit_types.Po \
-	./$(DEPDIR)/ham_hzml.Po ./$(DEPDIR)/ham_install.Po \
-	./$(DEPDIR)/ham_options.Po ./$(DEPDIR)/ham_orders.Po \
-	./$(DEPDIR)/ham_payment_methods.Po ./$(DEPDIR)/ham_products.Po \
-	./$(DEPDIR)/ham_rules.Po ./$(DEPDIR)/ham_shipping_methods.Po \
-	./$(DEPDIR)/ham_states.Po ./$(DEPDIR)/ham_sys.Po \
-	./$(DEPDIR)/ham_templates.Po ./$(DEPDIR)/ham_web.Po \
-	./$(DEPDIR)/hazel.Po ./$(DEPDIR)/hinit.Po ./$(DEPDIR)/http.Po \
-	./$(DEPDIR)/hzml.Po ./$(DEPDIR)/os.Po ./$(DEPDIR)/products.Po \
-	./$(DEPDIR)/regex_main.Plo ./$(DEPDIR)/regex_util.Plo \
-	./$(DEPDIR)/rules.Po ./$(DEPDIR)/search.Po \
-	./$(DEPDIR)/softgoods.Po ./$(DEPDIR)/state.Po \
-	./$(DEPDIR)/store.Po ./$(DEPDIR)/text.Plo \
-	./$(DEPDIR)/variables.Plo
-am__mv = mv -f
-COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
-	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
-LTCOMPILE = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
-	$(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) \
-	$(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) \
-	$(AM_CFLAGS) $(CFLAGS)
-AM_V_CC = $(am__v_CC_@AM_V@)
-am__v_CC_ = $(am__v_CC_@AM_DEFAULT_V@)
-am__v_CC_0 = @echo "  CC      " $@;
-am__v_CC_1 = 
-CCLD = $(CC)
-LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
-	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
-	$(AM_LDFLAGS) $(LDFLAGS) -o $@
-AM_V_CCLD = $(am__v_CCLD_@AM_V@)
-am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
-am__v_CCLD_0 = @echo "  CCLD    " $@;
-am__v_CCLD_1 = 
-SOURCES = $(libhazel_la_SOURCES) $(librxspencer_la_SOURCES) \
-	$(ham_cgi_SOURCES) $(hazel_cgi_SOURCES)
-DIST_SOURCES = $(libhazel_la_SOURCES) $(librxspencer_la_SOURCES) \
-	$(ham_cgi_SOURCES) $(hazel_cgi_SOURCES)
+SOURCES =
+DIST_SOURCES =
 RECURSIVE_TARGETS = all-recursive check-recursive cscopelist-recursive \
 	ctags-recursive dvi-recursive html-recursive info-recursive \
 	install-data-recursive install-dvi-recursive \
@@ -242,10 +156,10 @@ am__define_uniq_tagged_files = \
   unique=`for i in $$list; do \
     if test -f "$$i"; then echo $$i; else echo $(srcdir)/$$i; fi; \
   done | $(am__uniquify_input)`
-DIST_SUBDIRS = plugins
+DIST_SUBDIRS = src plugins
 am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/config.h.in \
-	$(srcdir)/version.h.in ar-lib compile config.guess config.sub \
-	depcomp install-sh ltconfig ltmain.sh missing mkinstalldirs
+	README.md ar-lib compile config.guess config.sub install-sh \
+	ltconfig ltmain.sh missing mkinstalldirs
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 distdir = $(PACKAGE)-$(VERSION)
 top_distdir = $(distdir)
@@ -414,96 +328,20 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 ACLOCAL_AMFLAGS = -I m4
-@HAVE_PLUGINS_TRUE@SUBDIRS = plugins
-@WIN32CC_FALSE@AM_CPPFLAGS = 
-@WIN32CC_TRUE@AM_CPPFLAGS = \
-@WIN32CC_TRUE@    -nostdinc \
-@WIN32CC_TRUE@    -I/usr/i586-mingw32msvc/include/ \
-@WIN32CC_TRUE@    -I/usr/lib/gcc-lib/i586-mingw32msvc/3.3.1/include/ \
-@WIN32CC_TRUE@    -I/usr/include
-
-@USECRYPT_FALSE@LD_CRYPT = 
-@USECRYPT_TRUE@LD_CRYPT = @CRYPTLIB@
+@HAVE_PLUGINS_FALSE@SUBDIRS = src
+@HAVE_PLUGINS_TRUE@SUBDIRS = src plugins
 EXTRA_DIST = \
     hazel.config \
-    regex_engine.c \
     CHANGELOG.txt \
     HAM.txt \
     WIN32.txt \
     FLOW.txt \
     BUILDNOTES.txt
 
-hazel_cgi_SOURCES = \
-    hazel.c \
-    hinit.c defines.h version.h \
-    os.c os.h \
-    cgi.c cgi.h \
-    client.c client.h \
-    store.c store.h \
-    hzml.c hzml.h \
-    products.c products.h \
-    rules.c rules.h \
-    search.c search.h \
-    softgoods.c softgoods.h \
-    state.c state.h \
-    digest.c digest.h \
-    http.c http.h
-
-hazel_cgi_LDFLAGS = -export-dynamic @LDFLAGS_PLUGINS@
-hazel_cgi_LDADD = $(LD_CRYPT) \
-    $(top_builddir)/libhazel.la \
-    $(top_builddir)/librxspencer.la
-
-ham_cgi_SOURCES = \
-    ham.c ham.h hazel.config.h \
-    ham_auth.c ham_auth.h \
-    ham_countries.c ham_countries.h \
-    ham_credit_types.c ham_credit_types.h \
-    ham_hzml.c ham_hzml.h \
-    ham_install.c ham_install.h \
-    ham_options.c ham_options.h \
-    ham_orders.c ham_orders.h \
-    ham_payment_methods.c ham_payment_methods.h \
-    ham_products.c ham_products.h \
-    ham_sys.c ham_sys.h \
-    ham_templates.c ham_templates.h \
-    ham_rules.c ham_rules.h \
-    ham_shipping_methods.c ham_shipping_methods.h \
-    ham_states.c ham_states.h \
-    ham_web.c ham_web.h \
-    hinit.c defines.h version.h \
-    os.c os.h \
-    cgi.c cgi.h \
-    client.c client.h \
-    store.c store.h \
-    hzml.c hzml.h \
-    products.c products.h \
-    rules.c rules.h \
-    search.c search.h \
-    softgoods.c softgoods.h \
-    state.c state.h \
-    digest.c digest.h \
-    http.c http.h \
-    csvparser.c csvparser.h
-
-ham_cgi_LDFLAGS = -export-dynamic @LDFLAGS_PLUGINS@
-ham_cgi_LDADD = $(LD_CRYPT) \
-    $(top_builddir)/libhazel.la \
-    $(top_builddir)/librxspencer.la
-
-noinst_LTLIBRARIES = libhazel.la librxspencer.la
-libhazel_la_SOURCES = \
-    text.c text.h \
-    variables.c variables.h
-
-librxspencer_la_SOURCES = \
-    regex_main.c regex.h regex_guts.h regex_util.c
-
 all: config.h
 	$(MAKE) $(AM_MAKEFLAGS) all-recursive
 
 .SUFFIXES:
-.SUFFIXES: .c .lo .o .obj
 am--refresh: Makefile
 	@:
 $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am  $(am__configure_deps)
@@ -552,114 +390,6 @@ $(srcdir)/config.h.in:  $(am__configure_deps)
 
 distclean-hdr:
 	-rm -f config.h stamp-h1
-version.h: $(top_builddir)/config.status $(srcdir)/version.h.in
-	cd $(top_builddir) && $(SHELL) ./config.status $@
-
-clean-noinstPROGRAMS:
-	@list='$(noinst_PROGRAMS)'; test -n "$$list" || exit 0; \
-	echo " rm -f" $$list; \
-	rm -f $$list || exit $$?; \
-	test -n "$(EXEEXT)" || exit 0; \
-	list=`for p in $$list; do echo "$$p"; done | sed 's/$(EXEEXT)$$//'`; \
-	echo " rm -f" $$list; \
-	rm -f $$list
-
-clean-noinstLTLIBRARIES:
-	-test -z "$(noinst_LTLIBRARIES)" || rm -f $(noinst_LTLIBRARIES)
-	@list='$(noinst_LTLIBRARIES)'; \
-	locs=`for p in $$list; do echo $$p; done | \
-	      sed 's|^[^/]*$$|.|; s|/[^/]*$$||; s|$$|/so_locations|' | \
-	      sort -u`; \
-	test -z "$$locs" || { \
-	  echo rm -f $${locs}; \
-	  rm -f $${locs}; \
-	}
-
-libhazel.la: $(libhazel_la_OBJECTS) $(libhazel_la_DEPENDENCIES) $(EXTRA_libhazel_la_DEPENDENCIES) 
-	$(AM_V_CCLD)$(LINK)  $(libhazel_la_OBJECTS) $(libhazel_la_LIBADD) $(LIBS)
-
-librxspencer.la: $(librxspencer_la_OBJECTS) $(librxspencer_la_DEPENDENCIES) $(EXTRA_librxspencer_la_DEPENDENCIES) 
-	$(AM_V_CCLD)$(LINK)  $(librxspencer_la_OBJECTS) $(librxspencer_la_LIBADD) $(LIBS)
-
-ham.cgi$(EXEEXT): $(ham_cgi_OBJECTS) $(ham_cgi_DEPENDENCIES) $(EXTRA_ham_cgi_DEPENDENCIES) 
-	@rm -f ham.cgi$(EXEEXT)
-	$(AM_V_CCLD)$(ham_cgi_LINK) $(ham_cgi_OBJECTS) $(ham_cgi_LDADD) $(LIBS)
-
-hazel.cgi$(EXEEXT): $(hazel_cgi_OBJECTS) $(hazel_cgi_DEPENDENCIES) $(EXTRA_hazel_cgi_DEPENDENCIES) 
-	@rm -f hazel.cgi$(EXEEXT)
-	$(AM_V_CCLD)$(hazel_cgi_LINK) $(hazel_cgi_OBJECTS) $(hazel_cgi_LDADD) $(LIBS)
-
-mostlyclean-compile:
-	-rm -f *.$(OBJEXT)
-
-distclean-compile:
-	-rm -f *.tab.c
-
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cgi.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/client.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/csvparser.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/digest.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_auth.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_countries.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_credit_types.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_hzml.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_install.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_options.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_orders.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_payment_methods.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_products.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_rules.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_shipping_methods.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_states.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_sys.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_templates.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ham_web.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hazel.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hinit.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/http.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hzml.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/os.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/products.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/regex_main.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/regex_util.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rules.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/search.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/softgoods.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/state.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/store.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/text.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/variables.Plo@am__quote@ # am--include-marker
-
-$(am__depfiles_remade):
-	@$(MKDIR_P) $(@D)
-	@echo '# dummy' >$@-t && $(am__mv) $@-t $@
-
-am--depfiles: $(am__depfiles_remade)
-
-.c.o:
-@am__fastdepCC_TRUE@	$(AM_V_CC)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.o$$||'`;\
-@am__fastdepCC_TRUE@	$(COMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ $< &&\
-@am__fastdepCC_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(COMPILE) -c -o $@ $<
-
-.c.obj:
-@am__fastdepCC_TRUE@	$(AM_V_CC)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.obj$$||'`;\
-@am__fastdepCC_TRUE@	$(COMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ `$(CYGPATH_W) '$<'` &&\
-@am__fastdepCC_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(COMPILE) -c -o $@ `$(CYGPATH_W) '$<'`
-
-.c.lo:
-@am__fastdepCC_TRUE@	$(AM_V_CC)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.lo$$||'`;\
-@am__fastdepCC_TRUE@	$(LTCOMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ $< &&\
-@am__fastdepCC_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='$<' object='$@' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LTCOMPILE) -c -o $@ $<
 
 mostlyclean-libtool:
 	-rm -f *.lo
@@ -974,7 +704,7 @@ distcleancheck: distclean
 	       exit 1; } >&2
 check-am: all-am
 check: check-recursive
-all-am: Makefile $(PROGRAMS) $(LTLIBRARIES) config.h
+all-am: Makefile config.h
 installdirs: installdirs-recursive
 installdirs-am:
 install: install-recursive
@@ -1009,49 +739,13 @@ maintainer-clean-generic:
 	@echo "it deletes files that may require special tools to rebuild."
 clean: clean-recursive
 
-clean-am: clean-generic clean-libtool clean-noinstLTLIBRARIES \
-	clean-noinstPROGRAMS mostlyclean-am
+clean-am: clean-generic clean-libtool mostlyclean-am
 
 distclean: distclean-recursive
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
-		-rm -f ./$(DEPDIR)/cgi.Po
-	-rm -f ./$(DEPDIR)/client.Po
-	-rm -f ./$(DEPDIR)/csvparser.Po
-	-rm -f ./$(DEPDIR)/digest.Po
-	-rm -f ./$(DEPDIR)/ham.Po
-	-rm -f ./$(DEPDIR)/ham_auth.Po
-	-rm -f ./$(DEPDIR)/ham_countries.Po
-	-rm -f ./$(DEPDIR)/ham_credit_types.Po
-	-rm -f ./$(DEPDIR)/ham_hzml.Po
-	-rm -f ./$(DEPDIR)/ham_install.Po
-	-rm -f ./$(DEPDIR)/ham_options.Po
-	-rm -f ./$(DEPDIR)/ham_orders.Po
-	-rm -f ./$(DEPDIR)/ham_payment_methods.Po
-	-rm -f ./$(DEPDIR)/ham_products.Po
-	-rm -f ./$(DEPDIR)/ham_rules.Po
-	-rm -f ./$(DEPDIR)/ham_shipping_methods.Po
-	-rm -f ./$(DEPDIR)/ham_states.Po
-	-rm -f ./$(DEPDIR)/ham_sys.Po
-	-rm -f ./$(DEPDIR)/ham_templates.Po
-	-rm -f ./$(DEPDIR)/ham_web.Po
-	-rm -f ./$(DEPDIR)/hazel.Po
-	-rm -f ./$(DEPDIR)/hinit.Po
-	-rm -f ./$(DEPDIR)/http.Po
-	-rm -f ./$(DEPDIR)/hzml.Po
-	-rm -f ./$(DEPDIR)/os.Po
-	-rm -f ./$(DEPDIR)/products.Po
-	-rm -f ./$(DEPDIR)/regex_main.Plo
-	-rm -f ./$(DEPDIR)/regex_util.Plo
-	-rm -f ./$(DEPDIR)/rules.Po
-	-rm -f ./$(DEPDIR)/search.Po
-	-rm -f ./$(DEPDIR)/softgoods.Po
-	-rm -f ./$(DEPDIR)/state.Po
-	-rm -f ./$(DEPDIR)/store.Po
-	-rm -f ./$(DEPDIR)/text.Plo
-	-rm -f ./$(DEPDIR)/variables.Plo
 	-rm -f Makefile
-distclean-am: clean-am distclean-compile distclean-generic \
-	distclean-hdr distclean-libtool distclean-tags
+distclean-am: clean-am distclean-generic distclean-hdr \
+	distclean-libtool distclean-tags
 
 dvi: dvi-recursive
 
@@ -1096,48 +790,12 @@ installcheck-am:
 maintainer-clean: maintainer-clean-recursive
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
 	-rm -rf $(top_srcdir)/autom4te.cache
-		-rm -f ./$(DEPDIR)/cgi.Po
-	-rm -f ./$(DEPDIR)/client.Po
-	-rm -f ./$(DEPDIR)/csvparser.Po
-	-rm -f ./$(DEPDIR)/digest.Po
-	-rm -f ./$(DEPDIR)/ham.Po
-	-rm -f ./$(DEPDIR)/ham_auth.Po
-	-rm -f ./$(DEPDIR)/ham_countries.Po
-	-rm -f ./$(DEPDIR)/ham_credit_types.Po
-	-rm -f ./$(DEPDIR)/ham_hzml.Po
-	-rm -f ./$(DEPDIR)/ham_install.Po
-	-rm -f ./$(DEPDIR)/ham_options.Po
-	-rm -f ./$(DEPDIR)/ham_orders.Po
-	-rm -f ./$(DEPDIR)/ham_payment_methods.Po
-	-rm -f ./$(DEPDIR)/ham_products.Po
-	-rm -f ./$(DEPDIR)/ham_rules.Po
-	-rm -f ./$(DEPDIR)/ham_shipping_methods.Po
-	-rm -f ./$(DEPDIR)/ham_states.Po
-	-rm -f ./$(DEPDIR)/ham_sys.Po
-	-rm -f ./$(DEPDIR)/ham_templates.Po
-	-rm -f ./$(DEPDIR)/ham_web.Po
-	-rm -f ./$(DEPDIR)/hazel.Po
-	-rm -f ./$(DEPDIR)/hinit.Po
-	-rm -f ./$(DEPDIR)/http.Po
-	-rm -f ./$(DEPDIR)/hzml.Po
-	-rm -f ./$(DEPDIR)/os.Po
-	-rm -f ./$(DEPDIR)/products.Po
-	-rm -f ./$(DEPDIR)/regex_main.Plo
-	-rm -f ./$(DEPDIR)/regex_util.Plo
-	-rm -f ./$(DEPDIR)/rules.Po
-	-rm -f ./$(DEPDIR)/search.Po
-	-rm -f ./$(DEPDIR)/softgoods.Po
-	-rm -f ./$(DEPDIR)/state.Po
-	-rm -f ./$(DEPDIR)/store.Po
-	-rm -f ./$(DEPDIR)/text.Plo
-	-rm -f ./$(DEPDIR)/variables.Plo
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 
 mostlyclean: mostlyclean-recursive
 
-mostlyclean-am: mostlyclean-compile mostlyclean-generic \
-	mostlyclean-libtool
+mostlyclean-am: mostlyclean-generic mostlyclean-libtool
 
 pdf: pdf-recursive
 
@@ -1152,31 +810,24 @@ uninstall-am:
 .MAKE: $(am__recursive_targets) all install-am install-strip
 
 .PHONY: $(am__recursive_targets) CTAGS GTAGS TAGS all all-am \
-	am--depfiles am--refresh check check-am clean clean-cscope \
-	clean-generic clean-libtool clean-noinstLTLIBRARIES \
-	clean-noinstPROGRAMS cscope cscopelist-am ctags ctags-am dist \
+	am--refresh check check-am clean clean-cscope clean-generic \
+	clean-libtool cscope cscopelist-am ctags ctags-am dist \
 	dist-all dist-bzip2 dist-gzip dist-lzip dist-shar dist-tarZ \
 	dist-xz dist-zip dist-zstd distcheck distclean \
-	distclean-compile distclean-generic distclean-hdr \
-	distclean-libtool distclean-tags distcleancheck distdir \
-	distuninstallcheck dvi dvi-am html html-am info info-am \
-	install install-am install-data install-data-am install-dvi \
-	install-dvi-am install-exec install-exec-am install-html \
-	install-html-am install-info install-info-am install-man \
-	install-pdf install-pdf-am install-ps install-ps-am \
-	install-strip installcheck installcheck-am installdirs \
-	installdirs-am maintainer-clean maintainer-clean-generic \
-	mostlyclean mostlyclean-compile mostlyclean-generic \
-	mostlyclean-libtool pdf pdf-am ps ps-am tags tags-am uninstall \
-	uninstall-am
+	distclean-generic distclean-hdr distclean-libtool \
+	distclean-tags distcleancheck distdir distuninstallcheck dvi \
+	dvi-am html html-am info info-am install install-am \
+	install-data install-data-am install-dvi install-dvi-am \
+	install-exec install-exec-am install-html install-html-am \
+	install-info install-info-am install-man install-pdf \
+	install-pdf-am install-ps install-ps-am install-strip \
+	installcheck installcheck-am installdirs installdirs-am \
+	maintainer-clean maintainer-clean-generic mostlyclean \
+	mostlyclean-generic mostlyclean-libtool pdf pdf-am ps ps-am \
+	tags tags-am uninstall uninstall-am
 
 .PRECIOUS: Makefile
 
-
-strip: all
-	ls -l *.cgi*
-	strip *.cgi*
-	ls -l *.cgi*
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

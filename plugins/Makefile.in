@@ -340,9 +340,9 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/config.h.in \
 	$(top_srcdir)/../config.sub $(top_srcdir)/../depcomp \
 	$(top_srcdir)/../install-sh $(top_srcdir)/../ltmain.sh \
 	$(top_srcdir)/../missing $(top_srcdir)/../mkinstalldirs \
-	../compile ../config.guess ../config.sub ../depcomp \
+	../ar-lib ../compile ../config.guess ../config.sub ../depcomp \
 	../install-sh ../ltconfig ../ltmain.sh ../missing \
-	../mkinstalldirs
+	../mkinstalldirs README.md
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 distdir = $(PACKAGE)-$(VERSION)
 top_distdir = $(distdir)
@@ -485,7 +485,7 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 ACLOCAL_AMFLAGS = -I m4
-AM_CFLAGS = -I..
+AM_CFLAGS = -I../src
 MYSQL_LD = @MYSQL_LIBS@
 AM_CPPFLAGS = $(MYSQL_INC)
 EXTRA_DIST = PLUGINS.txt MEMBERS.txt canonicalizeplugins.sh
