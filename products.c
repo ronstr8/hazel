@@ -449,7 +449,7 @@ void parse_option_vals(const char *line)
 	}
 }
 
-bool is_single_named_option_loaded(char *option_name, char *group_name) {
+bool_t is_single_named_option_loaded(char *option_name, char *group_name) {
     Text        *words, *poptions;
     TextString  *ts, *gstr;
     double       base_price, opt_pct, opt_pct_aft = 1.00, opt_flat, new_price;
@@ -461,19 +461,19 @@ bool is_single_named_option_loaded(char *option_name, char *group_name) {
     int          total_odescs = 0;
     bool_t       missing_options = TRUE;
 
-    if (group_name == null) {
+    if (group_name == NULL) {
         group_name = ALL_OPTIONS_FIELD;
     }
 
     option_group = get_var_as_var(DICT_OPTIONS, group_name);
 
     if (option_group == NULL) {
-	    return false;
+	    return FALSE;
     }
 
     oinfo = get_var_as_string(option_group, ts->v);
 
-    return (oinfo != null) && *oinfo;
+    return (oinfo != NULL) && *oinfo;
 }
 
 void fill_options_by_name(Text *option_names) {
@@ -490,28 +490,29 @@ void fill_options_by_name(Text *option_names) {
     bool_t       missing_options = TRUE;
 
     for (ts = ts->next; ts != NULL; ts = ts->next) {
-	oinfo = NULL;
+        oinfo = NULL;
 
-	if (poptions != NULL) {
-	    for (gstr = poptions->first; gstr != NULL; gstr = gstr->next) {
-		gvar = get_var_as_var(DICT_OPTIONS, gstr->v);
-		if (gvar == NULL) {
-		    continue;
-		}
-		else if (*(oinfo = get_var_as_string(gvar, ts->v))) {
-		    break;
-		}
-	    }
-	}
-	else
-	    oinfo = get_var_as_string(option_group, ts->v);
+        if (poptions != NULL) {
+            for (gstr = poptions->first; gstr != NULL; gstr = gstr->next) {
+                gvar = get_var_as_var(DICT_OPTIONS, gstr->v);
+                if (gvar == NULL) {
+                    continue;
+                }
+                else if (*(oinfo = get_var_as_string(gvar, ts->v))) {
+                    break;
+                }
+            }
+        }
+        else {
+            oinfo = get_var_as_string(option_group, ts->v);
 
-	if ((oinfo == NULL) || !*oinfo) {
-	    missing_options = TRUE;
-	    break;
-	}
+            if ((oinfo == NULL) || !*oinfo) {
+                missing_options = TRUE;
+                break;
+            }
+        }
+    }
 }
-
 
 void fill_options(void)
 {
