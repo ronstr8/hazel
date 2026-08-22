@@ -242,26 +242,32 @@ int main(int argc, char *argv[])
     /************************************************/
     /***** CHECK REGISTRATION BEFORE PROCEEDING *****/
     /************************************************/
-    if ((why = registration_failed(REG_ANY)))
-	cgidie("%s", why);
+    /************************************************/
+    /***** OR NOT NOW THAT WE ARE OPEN SOURCE *******/
+    /************************************************/
 
-    /* if (is_demo_version()) { "do stuff"; } else
-     * (then nag down in maybe_nag)
-     * maybe rename is_registered_version to is_unregistered_version
-     * which returns a string describing the state of unregistration */
-    if (is_unregistered_version()) {
-	int days_left;
+	if (REQUIRE_REGISTRATION) {
+		if ((why = registration_failed(REG_ANY)))
+			cgidie("%s", why);
 
-	days_left = trial_time_left() / 86400;
-	if (days_left <= 30) {
-	    if (days_left > 0)
-		tmp_str = dupsprintf("%s (%u Days Left)", get_var_as_string(DICT_CONFIG, "STORE_NAME"), days_left);
-	    else
-		tmp_str = dupsprintf("%s (Last Day)", get_var_as_string(DICT_CONFIG, "STORE_NAME"));
+		/* if (is_demo_version()) { "do stuff"; } else
+		 * (then nag down in maybe_nag)
+		 * maybe rename is_registered_version to is_unregistered_version
+		 * which returns a string describing the state of unregistration */
+		if (is_unregistered_version()) {
+			int days_left;
 
-	    set_var(DICT_CONFIG, "STORE_NAME", TYPE_STR, tmp_str);
+			days_left = trial_time_left() / 86400;
+			if (days_left <= 30) {
+				if (days_left > 0)
+					tmp_str = dupsprintf("%s (%u Days Left)", get_var_as_string(DICT_CONFIG, "STORE_NAME"), days_left);
+				else
+					tmp_str = dupsprintf("%s (Last Day)", get_var_as_string(DICT_CONFIG, "STORE_NAME"));
+
+				set_var(DICT_CONFIG, "STORE_NAME", TYPE_STR, tmp_str);
+			}
+		}
 	}
-    }
 
     /* Derive client identity */
     if (identify_client()) { 
@@ -345,7 +351,7 @@ int main(int argc, char *argv[])
         ; /* don't route any actions right now */
     } else if (maybe_enforce_minmax_quantities(action)) {
 	; /* Wrong quantities, die die die. */
-    } else if (maybe_nag()) {
+    } else if (REQUIRE_REGISTRATION && maybe_nag()) {
 	; /* unregistered shareware nag was triggered */
     } else {
 	/* It's possible that DICT_SELECTED has products (added by cookie).  If so,

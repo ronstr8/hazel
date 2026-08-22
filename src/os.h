@@ -3,6 +3,8 @@
 
 #define OS_H 1
 
+#define REQUIRE_REGISTRATION 0
+
 #ifdef WIN32
 
 #ifdef MSVC
